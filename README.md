@@ -204,6 +204,15 @@ These endpoints mimic the OpenAI API structure.
 | `GET /v1/models`            | `GET`  | Lists the currently available models.                     |
 | `POST /v1/embeddings`       | `POST` | Creates an embedding vector representing the input text.  |
 
+The proxy forwards these Codex headers to GitHub Copilot only when the client
+supplies them: `x-codex-beta-features`, `x-codex-exclude`,
+`x-codex-exclude-stream-fields`, `x-codex-turn-metadata`, and `x-codex-window-id`.
+The proxy preserves the supplied values and still sets its own upstream
+authentication and request ID headers.
+
+When forwarding directly to GitHub Copilot's `/responses`, the proxy removes
+the top-level `service_tier` field from the outgoing body.
+
 ### Anthropic Compatible Endpoints
 
 These endpoints are designed to be compatible with the Anthropic Messages API.

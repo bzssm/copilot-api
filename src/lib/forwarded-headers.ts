@@ -2,6 +2,11 @@ import { AsyncLocalStorage } from "node:async_hooks"
 
 // Client SDK metadata headers that are passed through to the Copilot backend.
 const FORWARDED_HEADER_NAMES = new Set([
+  "x-codex-beta-features",
+  "x-codex-exclude",
+  "x-codex-exclude-stream-fields",
+  "x-codex-turn-metadata",
+  "x-codex-window-id",
   "x-stainless-arch",
   "x-stainless-lang",
   "x-stainless-os",

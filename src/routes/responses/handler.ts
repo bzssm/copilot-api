@@ -39,10 +39,14 @@ import {
   type ResponsesResponse,
 } from "~/services/copilot/create-responses"
 
+type ClientResponsesPayload = ResponsesPayload & {
+  service_tier?: string | null
+}
+
 export async function handleCompletion(c: Context) {
   await checkRateLimit(state)
 
-  const payload = await c.req.json<ResponsesPayload>()
+  const payload = await c.req.json<ClientResponsesPayload>()
   payload.model = resolveModelName(payload.model)
 
   const selectedModel = state.models?.data.find(
@@ -69,13 +73,18 @@ export async function handleCompletion(c: Context) {
   return handleViaMessages(c, payload)
 }
 
-function stripUnsupportedParams(payload: ResponsesPayload): ResponsesPayload {
-  if (!isGpt5OrAbove(payload.model)) return payload
-  const { temperature: _t, top_p: _tp, ...rest } = payload
-  return rest as ResponsesPayload
+function stripUnsupportedParams(
+  payload: ClientResponsesPayload,
+): ResponsesPayload {
+  // TODO: Forward service_tier once GitHub Copilot's /responses endpoint supports it.
+  const { service_tier: _serviceTier, ...upstreamPayload } = payload
+  if (!isGpt5OrAbove(upstreamPayload.model)) return upstreamPayload
+
+  const { temperature: _t, top_p: _tp, ...rest } = upstreamPayload
+  return rest
 }
 
-async function handleDirect(c: Context, payload: ResponsesPayload) {
+async function handleDirect(c: Context, payload: ClientResponsesPayload) {
   const cleanPayload = stripUnsupportedParams(payload)
   const response = await createResponses(cleanPayload)
 
